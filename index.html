@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>TodoFlow | Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header glass-card">
+      <div>
+        <p class="eyebrow">Task management</p>
+        <h1>TodoFlow</h1>
+        <p class="subtitle">Organize daily work with a fast, responsive, and polished task manager.</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-button" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+          <span aria-hidden="true">◐</span>
+        </button>
+        <button id="exportBtn" class="secondary-button" type="button">Export JSON</button>
+        <button id="importBtn" class="secondary-button" type="button">Import JSON</button>
+        <input id="importInput" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="stats-grid" aria-label="Dashboard statistics">
+        <article class="stat-card glass-card">
+          <span>Total Tasks</span>
+          <strong id="totalCount">0</strong>
+        </article>
+        <article class="stat-card glass-card">
+          <span>Pending Tasks</span>
+          <strong id="pendingCount">0</strong>
+        </article>
+        <article class="stat-card glass-card">
+          <span>Completed Tasks</span>
+          <strong id="completedCount">0</strong>
+        </article>
+        <article class="stat-card glass-card">
+          <span>Completion Rate</span>
+          <strong id="completionRate">0%</strong>
+        </article>
+      </section>
+
+      <section class="progress-card glass-card" aria-label="Task completion progress">
+        <div class="progress-header">
+          <h2>Progress</h2>
+          <span id="progressLabel">0 of 0 complete</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+      </section>
+
+      <section class="glass-card form-card" aria-labelledby="taskFormTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Create task</p>
+            <h2 id="taskFormTitle">Add a new task</h2>
+          </div>
+          <p class="hint">Press Enter in the title field to save quickly.</p>
+        </div>
+
+        <form id="taskForm" class="task-form" novalidate>
+          <input type="hidden" id="taskId" />
+
+          <div class="field-group field-full">
+            <label for="taskTitle">Task Title</label>
+            <input id="taskTitle" name="taskTitle" type="text" maxlength="120" placeholder="Enter a task title" required />
+          </div>
+
+          <div class="field-group field-full">
+            <label for="taskDescription">Task Description</label>
+            <textarea id="taskDescription" name="taskDescription" rows="3" placeholder="Add optional details"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="taskDueDate">Due Date</label>
+            <input id="taskDueDate" name="taskDueDate" type="date" />
+          </div>
+
+          <div class="field-group">
+            <label for="taskDueTime">Due Time</label>
+            <input id="taskDueTime" name="taskDueTime" type="time" />
+          </div>
+
+          <div class="field-group">
+            <label for="taskPriority">Priority Level</label>
+            <select id="taskPriority" name="taskPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <p id="formError" class="form-error" role="alert" aria-live="assertive"></p>
+
+          <div class="form-actions">
+            <button id="saveTaskBtn" class="primary-button" type="submit">Save Task</button>
+            <button id="clearFormBtn" class="secondary-button" type="button">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="glass-card controls-card" aria-label="Task controls">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Search and organize</p>
+            <h2>Find tasks faster</h2>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field-group">
+            <label for="searchInput">Search</label>
+            <input id="searchInput" type="search" placeholder="Search by title or description" />
+          </div>
+
+          <div class="field-group">
+            <label for="filterSelect">Filter By</label>
+            <select id="filterSelect">
+              <option value="all">All Tasks</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="sortSelect">Sort</label>
+            <select id="sortSelect">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="dueDate">Due Date</option>
+              <option value="priority">Priority</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="tasks-layout">
+        <article class="glass-card task-section" aria-labelledby="pendingTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Pending Tasks</p>
+              <h2 id="pendingTitle">Pending Tasks</h2>
+            </div>
+            <span id="pendingSectionCount" class="count-pill">0</span>
+          </div>
+          <div id="pendingTasks" class="task-list" aria-live="polite"></div>
+        </article>
+
+        <article class="glass-card task-section" aria-labelledby="completedTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Completed Tasks</p>
+              <h2 id="completedTitle">Completed Tasks</h2>
+            </div>
+            <span id="completedSectionCount" class="count-pill">0</span>
+          </div>
+          <div id="completedTasks" class="task-list" aria-live="polite"></div>
+        </article>
+      </section>
+    </main>
+
+    
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="editModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="editModalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel glass-card" role="document">
+      <div class="section-heading compact">
+        <div>
+          <p class="eyebrow">Edit task</p>
+          <h2 id="editModalTitle">Update task details</h2>
+        </div>
+        <button id="closeModalBtn" class="icon-button" type="button" aria-label="Close edit modal">✕</button>
+      </div>
+
+      <form id="editForm" class="task-form" novalidate>
+        <input type="hidden" id="editTaskId" />
+
+        <div class="field-group field-full">
+          <label for="editTaskTitle">Task Title</label>
+          <input id="editTaskTitle" type="text" maxlength="120" required />
+        </div>
+
+        <div class="field-group field-full">
+          <label for="editTaskDescription">Task Description</label>
+          <textarea id="editTaskDescription" rows="3"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="editTaskDueDate">Due Date</label>
+          <input id="editTaskDueDate" type="date" />
+        </div>
+
+        <div class="field-group">
+          <label for="editTaskPriority">Priority Level</label>
+          <select id="editTaskPriority">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <p id="editFormError" class="form-error" role="alert" aria-live="assertive"></p>
+
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Update Task</button>
+          <button id="cancelEditBtn" class="secondary-button" type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
